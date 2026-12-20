@@ -1,47 +1,7 @@
 /*
-  한진개발 (Hanjin Development) — Naver MaruBuri SemiBold Edition
-  Uses MaruBuri-Regular (400) for body copy and MaruBuri-SemiBold (600/700/800)
-  — one step lighter than the heaviest MaruBuri-Bold — for all large & medium headings.
+  한진개발 (Hanjin Development) — Naver Nanum Gothic Edition
+  Uses Nanum Gothic (400 / 700 / 800) uniformly across all headings, body copy, and controls.
 */
-@font-face {
-  font-family: 'MaruBuri';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src:
-    url('assets/fonts/MaruBuri-Regular.woff2') format('woff2'),
-    url('https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-Regular.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'MaruBuri';
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src:
-    url('assets/fonts/MaruBuri-SemiBold.woff2') format('woff2'),
-    url('https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-SemiBold.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'MaruBuri';
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src:
-    url('assets/fonts/MaruBuri-SemiBold.woff2') format('woff2'),
-    url('https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-SemiBold.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'MaruBuri';
-  font-style: normal;
-  font-weight: 800;
-  font-display: swap;
-  src:
-    url('assets/fonts/MaruBuri-SemiBold.woff2') format('woff2'),
-    url('https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-SemiBold.woff2') format('woff2');
-}
 
 :root {
   --orange: #f47d16;
@@ -61,7 +21,7 @@
   --gray-tile-hover: #e9edf3;
   --border: #e4e8ee;
   --border-strong: #cfd6df;
-  --font: 'MaruBuri', 'AppleMyungjo', 'Batang', serif;
+  --font: 'Nanum Gothic', '나눔고딕', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
   --container: 1200px;
   --gutter: 32px;
   --header-h: 80px;
