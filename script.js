@@ -4,7 +4,7 @@ document.documentElement.classList.add('js');
 
 const header = document.querySelector('.site-header');
 function updateHeader() {
-  header.classList.toggle('is-solid', window.scrollY > 40);
+  header.classList.toggle('is-solid', window.scrollY > 36);
 }
 updateHeader();
 window.addEventListener('scroll', updateHeader, { passive: true });
@@ -32,13 +32,13 @@ document.addEventListener('keydown', event => {
     menuToggle.focus();
   }
 });
-window.matchMedia('(min-width: 861px)').addEventListener('change', event => {
+window.matchMedia('(min-width: 821px)').addEventListener('change', event => {
   if (event.matches) closeMenu();
 });
 
-// Control all background construction videos with the pause/play toggle
+// Background videos pause/play control
 const siteVideos = [...document.querySelectorAll('.site-video')];
-const heroVideo = document.querySelector('.hero-video');
+const heroVideo = document.querySelector('.hero .site-video');
 const videoToggle = document.querySelector('.video-toggle');
 let userPaused = false;
 
@@ -60,7 +60,6 @@ if (heroVideo && videoToggle) {
   });
 }
 
-// Auto-play/pause videos in viewport for smooth performance
 const videoObserver = new IntersectionObserver(entries => {
   entries.forEach(entry => {
     if (userPaused) return;
@@ -70,32 +69,36 @@ const videoObserver = new IntersectionObserver(entries => {
 }, { threshold: 0.15 });
 siteVideos.forEach(v => videoObserver.observe(v));
 
-// Scroll-reveal and stat counter animations
+// Smooth scroll reveal & counter animation
+function animateCounter(counter) {
+  if (counter.dataset.animated) return;
+  counter.dataset.animated = 'true';
+  const target = Number(counter.dataset.counter);
+  const suffix = counter.dataset.suffix || '';
+  const start = performance.now();
+  const duration = 900;
+  function tick(now) {
+    const progress = Math.min(1, (now - start) / duration);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    counter.textContent = `${Math.round(target * eased)}${suffix}`;
+    if (progress < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+document.querySelectorAll('.hero [data-counter]').forEach(animateCounter);
+
 const revealObserver = new IntersectionObserver(entries => {
   entries.forEach(entry => {
     if (!entry.isIntersecting) return;
     entry.target.classList.add('is-visible');
-    entry.target.querySelectorAll('[data-counter]').forEach(counter => {
-      if (counter.dataset.animated) return;
-      counter.dataset.animated = 'true';
-      const target = Number(counter.dataset.counter);
-      const suffix = counter.dataset.suffix || '';
-      const start = performance.now();
-      const duration = 1100;
-      function tick(now) {
-        const progress = Math.min(1, (now - start) / duration);
-        const eased = 1 - Math.pow(1 - progress, 3);
-        counter.textContent = `${Math.round(target * eased)}${suffix}`;
-        if (progress < 1) requestAnimationFrame(tick);
-      }
-      requestAnimationFrame(tick);
-    });
+    entry.target.querySelectorAll('[data-counter]').forEach(animateCounter);
     revealObserver.unobserve(entry.target);
   });
 }, { threshold: 0.12 });
 document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
 
-// Highlight the menu item of the section in view.
+// Active nav indicator
 const navLinks = [...document.querySelectorAll('.main-nav a')];
 const sectionObserver = new IntersectionObserver(entries => {
   entries.forEach(entry => {
@@ -105,21 +108,22 @@ const sectionObserver = new IntersectionObserver(entries => {
       else link.removeAttribute('aria-current');
     });
   });
-}, { rootMargin: '-45% 0px -50% 0px' });
+}, { rootMargin: '-40% 0px -50% 0px' });
 ['about', 'services', 'process', 'contact', 'top'].forEach(id => {
   const el = document.getElementById(id);
   if (el) sectionObserver.observe(el);
 });
 
+// Inquiry dialog & Web3Forms submission
 const dialog = document.querySelector('#inquiry-dialog');
 const form = document.querySelector('#inquiry-form');
 const status = document.querySelector('#form-status');
 const fallback = document.querySelector('#copy-fallback');
+const submitButton = form.querySelector('[type="submit"]');
+const submitLabel = submitButton.querySelector('.submit-label');
 let dialogTrigger;
 let sending = false;
 let clearStatusOnNextOpen = false;
-const submitButton = form.querySelector('[type="submit"]');
-const submitLabel = submitButton.querySelector('.submit-label');
 
 document.querySelectorAll('[data-service], [data-inquiry]').forEach(button => {
   button.addEventListener('click', () => {
@@ -136,11 +140,14 @@ document.querySelectorAll('[data-service], [data-inquiry]').forEach(button => {
     dialog.showModal();
   });
 });
+
 document.querySelector('.dialog-close').addEventListener('click', () => dialog.close());
 dialog.addEventListener('click', event => {
   if (event.target !== dialog) return;
   const rect = dialog.getBoundingClientRect();
-  if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+  if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) {
+    dialog.close();
+  }
 });
 dialog.addEventListener('close', () => {
   document.body.classList.remove('dialog-open');
@@ -165,6 +172,7 @@ function inquiryText() {
     '', '공급 가능 여부와 상담 안내를 부탁드립니다.'
   ].join('\n');
 }
+
 form.addEventListener('submit', async event => {
   event.preventDefault();
   if (sending) return;
@@ -173,6 +181,7 @@ form.addEventListener('submit', async event => {
     field.value = field.value.trim();
   }
   if (!form.reportValidity()) return;
+
   const values = new FormData(form);
   const payload = {
     from_name: '한진개발 홈페이지 문의',
@@ -185,22 +194,24 @@ form.addEventListener('submit', async event => {
     '요청 내용': values.get('notes').trim() || '없음',
     botcheck: Boolean(values.get('botcheck'))
   };
+
   const controls = [...form.querySelectorAll('input, select, textarea, button')];
-  const disabledBefore = controls.map(control => control.disabled);
+  const disabledBefore = controls.map(c => c.disabled);
   sending = true;
   clearStatusOnNextOpen = false;
   form.setAttribute('aria-busy', 'true');
-  controls.forEach(control => { control.disabled = true; });
-  submitLabel.textContent = '전송 중…';
+  controls.forEach(c => { c.disabled = true; });
+  submitLabel.textContent = '전송 중...';
   status.dataset.state = 'sending';
-  status.textContent = '문의 내용을 보내고 있습니다. 잠시만 기다려 주세요.';
+  status.textContent = '문의 내용을 보내고 있습니다.';
+
   try {
     await HanjinMail.send(form.dataset.accessKey, payload);
     form.reset();
     fallback.hidden = true;
     document.querySelector('#inquiry-preview').value = '';
     status.dataset.state = 'success';
-    status.textContent = '문의가 접수되었습니다. 확인 후 안내해 드리겠습니다.';
+    status.textContent = '문의가 접수되었습니다. 확인 후 연락드리겠습니다.';
     clearStatusOnNextOpen = true;
   } catch (error) {
     status.dataset.state = 'error';
@@ -208,16 +219,18 @@ form.addEventListener('submit', async event => {
   } finally {
     sending = false;
     form.removeAttribute('aria-busy');
-    controls.forEach((control, index) => { control.disabled = disabledBefore[index]; });
+    controls.forEach((c, idx) => { c.disabled = disabledBefore[idx]; });
     submitLabel.textContent = '문의 보내기';
   }
 });
+
 document.querySelector('#copy-inquiry').addEventListener('click', async () => {
   if (!form.reportValidity()) return;
   const text = inquiryText();
   try {
     await navigator.clipboard.writeText(text);
-    status.textContent = '문의 내용을 복사했습니다. 이메일이나 상담 시 활용해 주세요.';
+    status.dataset.state = 'success';
+    status.textContent = '문의 내용을 복사했습니다.';
     fallback.hidden = true;
   } catch {
     fallback.hidden = false;
@@ -225,6 +238,6 @@ document.querySelector('#copy-inquiry').addEventListener('click', async () => {
     preview.value = text;
     preview.focus();
     preview.select();
-    status.textContent = '아래 문의 내용을 선택해 복사해 주세요.';
+    status.textContent = '아래 내용을 선택해 복사해 주세요.';
   }
 });
